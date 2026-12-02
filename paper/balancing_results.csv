@@ -1,0 +1,16 @@
+run,method,macro_f1,vs_class_weights,p
+oclar,no balancing,0.7056,-0.019,0.037
+oclar,class weights (AraPrepLab),0.7246,0.0,1.0
+oclar,SMOTE,0.717,-0.0076,0.446
+oclar,random oversampling,0.7144,-0.0102,0.073
+oclar,random undersampling,0.615,-0.1097,0.0
+twitter,no balancing,0.8563,-0.0,0.999
+twitter,class weights (AraPrepLab),0.8563,0.0,1.0
+twitter,SMOTE,0.8563,-0.0,0.998
+twitter,random oversampling,0.8562,-0.0001,0.871
+twitter,random undersampling,0.8556,-0.0007,0.547
+arsarcasm_dialectal,no balancing,0.5467,-0.009,0.016
+arsarcasm_dialectal,class weights (AraPrepLab),0.5557,0.0,1.0
+arsarcasm_dialectal,SMOTE,0.5574,0.0017,0.587
+arsarcasm_dialectal,random oversampling,0.5568,0.0011,0.714
+arsarcasm_dialectal,random undersampling,0.5463,-0.0094,0.4

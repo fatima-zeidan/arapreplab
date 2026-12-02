@@ -1,0 +1,3 @@
+person,role,codes,tool,minutes,correct,clicks,lines,help,comment
+D1,developer,yes,arapreplab,7.5,4,16,,0,predicted the pre-filled example sentences instead of the task sentences
+D2,developer,yes,python,24.95,5,,55,0,"typed reference solution; codes in Python with English data but did not know how to handle Arabic letters or the full set of steps"
