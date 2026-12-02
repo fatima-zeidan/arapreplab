@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    tags: ["v*"]
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  pip:
+    name: pip, ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Tests with coverage (core and io must stay at 70% or more)
+        run: pytest --cov=arapreplab.core --cov=arapreplab.io --cov-report=term-missing --cov-fail-under=70
+      - name: Build and check the package
+        run: |
+          python -m build
+          twine check dist/*
+
+  conda:
+    name: conda, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          environment-file: environment.yml
+          activate-environment: arapreplab
+          miniforge-version: latest
+      - name: Tests
+        run: pytest
+
+  bert:
+    # The BERT tests are skipped elsewhere because torch is large; here they run with the CPU build.
+    name: BERT check, ubuntu, Python 3.12
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,bert]"
+      - name: BERT and model check tests
+        run: pytest tests/test_transformer_check.py tests/test_action_log.py -rs
+
+  windows-app:
+    # Only for release tags: builds the stand-alone Windows app with PyInstaller
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: pip
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install --upgrade pip
+          pip install . pyinstaller
+          python packaging/build_exe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AraPrepLab-windows
+          path: dist/AraPrepLab/

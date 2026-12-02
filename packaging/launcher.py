@@ -1,0 +1,5 @@
+"""Entry point for the PyInstaller build (PyInstaller needs a plain script, not ``-m``)."""
+from arapreplab.__main__ import main
+
+if __name__ == "__main__":
+    main()
