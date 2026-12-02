@@ -1,0 +1,54 @@
+"""Right-to-left helpers.
+
+* Windows Tk shapes Arabic natively, so widget text is used as-is.
+* Tk on Linux/macOS does not shape or reorder Arabic, so widget text is
+  reshaped and reordered with ``arabic_reshaper`` + ``python-bidi``.
+* Matplotlib never shapes Arabic, so plot labels are always reshaped.
+"""
+from __future__ import annotations
+
+import re
+import sys
+
+import arabic_reshaper
+from bidi.algorithm import get_display
+
+_ARABIC = re.compile(r"[\u0600-\u06FF]")
+# Ligatures off: the common plot fonts lack forms such as the single-glyph "Allah", which would show as a box.
+_RESHAPER = arabic_reshaper.ArabicReshaper(configuration={"delete_harakat": False, "support_ligatures": False})
+NATIVE_RTL = sys.platform.startswith("win")
+
+
+def has_arabic(text: str) -> bool:
+    """True if the text contains Arabic letters."""
+    return bool(_ARABIC.search(text or ""))
+
+
+def shape(text: str) -> str:
+    """Reshape + reorder for renderers without Arabic support."""
+    if not has_arabic(text):
+        return text
+    return "\n".join(get_display(_RESHAPER.reshape(line)) for line in str(text).split("\n"))
+
+
+def widget_text(text: str) -> str:
+    """Text for Tk widgets on this platform."""
+    return text if NATIVE_RTL else shape(text)
+
+
+def plot_text(text: str) -> str:
+    """Text for Matplotlib labels (all platforms)."""
+    return shape(str(text))
+
+
+def set_textbox(box, text: str, rtl: bool = True) -> None:
+    """Replace the content of a CTkTextbox, right-aligning Arabic lines."""
+    box.configure(state="normal")
+    box.delete("1.0", "end")
+    inner = getattr(box, "_textbox", box)
+    inner.tag_configure("rtl", justify="right")
+    inner.tag_configure("ltr", justify="left")
+    for line in str(text).split("\n"):
+        tag = "rtl" if (rtl and has_arabic(line)) else "ltr"
+        box.insert("end", widget_text(line) + "\n", tag)
+    box.configure(state="disabled")
