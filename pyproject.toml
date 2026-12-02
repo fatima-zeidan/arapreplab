@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arapreplab"
+version = "0.1.0"
+description = "Offline, no-code workbench that shows which Arabic text preprocessing choices help on your data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Fatima Zeidan" },
+  { name = "Leen El Sakka" },
+]
+keywords = ["Arabic NLP", "text preprocessing", "text classification", "topic modeling", "GUI", "reproducibility"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Natural Language :: Arabic",
+  "Intended Audience :: Science/Research",
+  "Topic :: Text Processing :: Linguistic",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy>=1.23",
+  "pandas>=1.5",
+  "scipy>=1.9",
+  "scikit-learn>=1.2",
+  "nltk>=3.8",
+  "joblib>=1.2",
+  "openpyxl>=3.1",
+  "matplotlib>=3.6",
+  "customtkinter>=5.2",
+  "arabic-reshaper>=3.0",
+  "python-bidi>=0.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov>=4", "build", "twine"]
+notebook = ["notebook", "ipykernel"]
+camel = ["camel-tools"]
+bert = ["torch>=2.1", "transformers>=4.40"]
+app = ["pyinstaller"]
+
+[project.scripts]
+arapreplab = "arapreplab.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/fatima-zeidan/arapreplab"
+Issues = "https://github.com/fatima-zeidan/arapreplab/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+arapreplab = ["data/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["arapreplab"]
+omit = ["*/arapreplab/gui/*", "*/arapreplab/__main__.py"]

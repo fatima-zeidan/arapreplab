@@ -1,0 +1,22 @@
+name: arapreplab
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - nltk
+  - joblib
+  - openpyxl
+  - matplotlib
+  - tk
+  - pip
+  - pip:
+      - customtkinter
+      - arabic-reshaper
+      - python-bidi
+      - pytest
+      - pytest-cov
+      - -e .

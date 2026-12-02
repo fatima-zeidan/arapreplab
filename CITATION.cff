@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use AraPrepLab, please cite it as below."
+title: "AraPrepLab: an offline workbench that shows which Arabic preprocessing choices help on your data"
+version: 0.1.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/fatima-zeidan/arapreplab"
+# doi: 10.5281/zenodo.XXXXXXX   
+authors:
+  - family-names: Zeidan
+    given-names: Fatima
+    affiliation: Lebanese American University
+  - family-names: El Sakka
+    given-names: Leen
+    affiliation: Lebanese American University
+keywords:
+  - Arabic NLP
+  - text preprocessing
+  - text classification
+  - reproducibility
+  - GUI
