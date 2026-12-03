@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use AraPrepLab, please cite it as below."
 title: "AraPrepLab: an offline workbench that shows which Arabic preprocessing choices help on your data"
 version: 0.1.0
-date-released: 2026-12-01
+date-released: 2026-12-03
 license: MIT
 repository-code: "https://github.com/fatima-zeidan/arapreplab"
 # doi: 10.5281/zenodo.XXXXXXX   
