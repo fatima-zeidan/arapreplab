@@ -16,14 +16,15 @@ STEP_TIPS = {
     "remove_punctuation": "Removes Arabic and Latin punctuation and symbols.",
     "remove_digits": "Removes Arabic and Western digits.",
     "normalize_dialect_clitics": "Removes the dialect b- before present-tense verbs (بيحكي → يحكي) and opens "
-                                 "عال into على ال (عالبحر → البحر). Place names like بيروت are left alone.",
+                                 "عال into على ال (عالبحر → البحر). Nouns such as بيروت، بارد، بنات are left "
+                                 "alone.",
     "remove_dialect_function_words": "Drops very common dialect words such as شو، هاد، اللي، عشان، ديال from "
                                      "Levantine, Egyptian, Gulf and Maghrebi Arabic. Negations are kept.",
 }
 
 EXTRA_TIPS = {
-    "stopwords": "Drops very common MSA words such as في، من، على. Negations like لا and لم are kept, because "
-                 "they change the meaning.",
+    "stopwords": "Drops very common MSA words such as في، من، على, also with و joined to them (وفي، وهذه). "
+                 "Negations like لا، لم and ولا are kept, because they change the meaning.",
     "negation": "Adds NEG_ to the two words after a negation (مش، ما، لا، لم ...), so مش طيب and طيب become "
                 "different features. Runs after stemming.",
     "stemmer": "Light stemming cuts common prefixes and suffixes (والمعلمون → معلم). Root stemming (ISRI) goes "
@@ -59,7 +60,8 @@ SEED_TIP = "Every random step (folds, models, topics) uses this number. Same see
 SCALE_TIP = "Make the text and buttons bigger or smaller."
 
 HOW_IT_WORKS = """1. Data: open a CSV or Excel file with one column of Arabic text and one column of labels.
-   The audit tells you about duplicates, class balance and Arabizi.
+   The audit tells you about duplicates, class balance, Arabizi and how many texts use dialect words.
+   Tick "Drop repeated texts" if the same text appears many times.
 
 2. Cleaning: tick steps and press Preview to see what they do to your texts.
 
@@ -69,7 +71,7 @@ HOW_IT_WORKS = """1. Data: open a CSV or Excel file with one column of Arabic te
 4. Results: green bars are steps that clearly help, red bars clearly hurt, grey bars make no reliable
    difference. Press "Use best configuration" to keep the best setup.
 
-5. Topics: the main themes in your texts.
+5. Topics: the main themes in your texts, without the very common words.
 
 6. Predict & Export: train the final model, try it on new sentences, check its mistakes, and save
    everything needed to repeat your work.

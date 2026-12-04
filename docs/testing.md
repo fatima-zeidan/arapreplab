@@ -28,6 +28,7 @@ list is saved to `check_app_report.txt`.
 | wrong order | presses all 15 action buttons before any data is loaded; each must explain what to do first |
 | seed box | a word, a negative number, a decimal or a number too big falls back to 42 with a warning |
 | datasets | loads the sample data and the three datasets, and checks the guessed columns |
+| repeated texts | ticks Drop repeated texts on OCLAR: fewer texts, no exact duplicates left, the choice recorded for the replay script; unticks it again; checks the dialect count in the audit |
 | odd files | Excel, TSV and Windows Arabic (cp1256) files; an empty file, a missing file, a file with one class, and the same column picked twice all give a clear message |
 | cleaning | each of the 12 steps on its own with Preview, the three stemmers, stopwords, negation, All and None, Use this configuration |
 | presets | Quick check, Standard and Thorough set the right folds and repeats |

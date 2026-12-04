@@ -22,7 +22,8 @@ More screenshots: [data and audit](https://raw.githubusercontent.com/fatima-zeid
 ## What it does
 
 - **Data audit:** class balance, the score you would get by always guessing the largest class, exact and near
-  duplicates, duplicates with different labels, Arabizi rows, empty rows.
+  duplicates (with a box to drop repeated texts), duplicates with different labels, Arabizi rows, empty rows,
+  and how many texts use common dialect words.
 - **Cleaning steps you can switch on and off:**
   - 12 normalization steps, two of them dialect aware;
   - an MSA stopword list;
@@ -40,7 +41,8 @@ More screenshots: [data and audit](https://raw.githubusercontent.com/fatima-zeid
     many setups makes its gap look larger than it is.
 - **Models:** linear SVM, logistic regression and complement naive Bayes, on word or character TF-IDF features.
   The vectorizer is fitted on the training folds only. You can register any scikit-learn classifier from Python.
-- **Topics** with NMF or LDA, a final model you can try on new sentences, and model save/load.
+- **Topics** with NMF or LDA that leave out very common words and show stems as real words, a final model you can
+  try on new sentences, and model save/load.
 - **Model check:** a confusion matrix and the list of texts the model gets wrong, each predicted by a model that
   never saw it.
 - **BERT check (optional):** compares your chosen TF-IDF setup (usually the best one from the experiment) with a pretrained Arabic BERT model (CAMeLBERT,
@@ -128,7 +130,7 @@ The whole analysis also runs without the app:
 
 ```bash
 arapreplab auto my_data.csv            # results go to a folder next to the file
-arapreplab auto my_data.csv --preset quick --text review --label sentiment
+arapreplab auto my_data.csv --preset quick --text review --label sentiment --dedup
 ```
 
 It saves the summary, a full JSON report, the effects table and chart, and the trained model. `arapreplab serve`

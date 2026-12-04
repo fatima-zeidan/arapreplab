@@ -25,7 +25,8 @@ class TopicsTab:
         parent.grid_columnconfigure(1, weight=1)
         parent.grid_rowconfigure(3, weight=1)
         header(parent, "5. Topics").grid(row=0, column=0, columnspan=2, sticky="w", padx=12, pady=(10, 0))
-        hint(parent, "Finds the main themes in the texts using the current cleaning configuration (tab 2).").grid(
+        hint(parent, "Finds the main themes in the texts using the current cleaning configuration (tab 2). Very "
+                     "common words are left out, and stems are shown as the word they most often come from.").grid(
             row=1, column=0, columnspan=2, sticky="w", padx=12)
         bar = ctk.CTkFrame(parent, fg_color="transparent")
         bar.grid(row=2, column=0, columnspan=2, sticky="w", padx=12, pady=8)

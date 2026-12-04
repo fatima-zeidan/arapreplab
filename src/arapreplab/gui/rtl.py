@@ -3,7 +3,8 @@
 * Windows Tk shapes Arabic natively, so widget text is used as-is.
 * Tk on Linux/macOS does not shape or reorder Arabic, so widget text is
   reshaped and reordered with ``arabic_reshaper`` + ``python-bidi``.
-* Matplotlib never shapes Arabic, so plot labels are always reshaped.
+* Matplotlib 3.11 and later shape and reorder Arabic themselves (through libraqm), so plot labels are passed
+  as they are. Older versions do not, so their labels are reshaped here.
 """
 from __future__ import annotations
 
@@ -21,6 +22,19 @@ _ARABIC = re.compile(r"[\u0600-\u06FF]")
 # Ligatures off: the common plot fonts lack forms such as the single-glyph "Allah", which would show as a box.
 _RESHAPER = arabic_reshaper.ArabicReshaper(configuration={"delete_harakat": False, "support_ligatures": False})
 NATIVE_RTL = sys.platform.startswith("win")
+
+
+def _matplotlib_shapes_text() -> bool:
+    """True for Matplotlib 3.11 or later, which lays out Arabic on its own."""
+    try:
+        from matplotlib import __version__ as mpl_version
+        major, minor = (int(x) for x in mpl_version.split(".")[:2])
+    except (ImportError, ValueError):
+        return False
+    return (major, minor) >= (3, 11)
+
+
+MPL_SHAPES_TEXT = _matplotlib_shapes_text()
 
 
 def has_arabic(text: str) -> bool:
@@ -42,7 +56,7 @@ def widget_text(text: str) -> str:
 
 def plot_text(text: str) -> str:
     """Text for Matplotlib labels (all platforms)."""
-    return shape(str(text))
+    return str(text) if MPL_SHAPES_TEXT else shape(str(text))
 
 
 def set_textbox(box: ctk.CTkTextbox, text: str, rtl: bool = True) -> None:

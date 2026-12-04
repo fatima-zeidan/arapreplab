@@ -209,7 +209,7 @@ class AraPrepLabApp(ctk.CTk):
         if not path:
             return
         session = Session(st.data_path, st.text_column, st.label_column, st.config,
-                          self.experiment.read_settings(), self.get_seed())
+                          self.experiment.read_settings(), self.get_seed(), st.drop_duplicates)
         save_session(session, path)
         self.set_status(f"Session saved: {Path(path).name}")
 
@@ -227,6 +227,7 @@ class AraPrepLabApp(ctk.CTk):
         if session.data_path and Path(session.data_path).exists():
             self.data.load(session.data_path)
             if session.text_column and session.label_column:
+                self.data.dedup_var.set(session.drop_duplicates)
                 self.data.text_var.set(session.text_column)
                 self.data.label_var.set(session.label_column)
                 self.data.apply_columns()

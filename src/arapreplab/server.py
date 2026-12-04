@@ -78,7 +78,8 @@ def run_request(folder: Path, data: bytes, query: Dict[str, str]) -> Tuple[int, 
         src.write_bytes(data)
         with _ONE_AT_A_TIME:
             result = analyse_file(src, query.get("text") or None, query.get("label") or None, preset, seed, topics,
-                                  run_dir / "results")
+                                  run_dir / "results",
+                                  dedup=query.get("dedup", "").lower() in ("1", "true", "yes", "on"))
     except Exception as exc:  # the caller gets the reason, and the log keeps it too
         message = str(exc).split("\n")[0] or type(exc).__name__
         append_log(folder, {**log, "finished_at": datetime.now().isoformat(timespec="seconds"), "status": "failed",

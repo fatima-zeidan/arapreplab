@@ -284,6 +284,20 @@ class Checker:
         assert self.st.ready, "Load sample data did not work"
         return "; ".join(found)
 
+    def repeated_texts(self):
+        self.load(DATA / "oclar.csv")
+        before = self.st.audit.n_rows
+        self.app.data.dedup_var.set(True)
+        self.app.data.apply_columns()
+        after = self.st.audit.n_rows
+        assert after < before and len(self.st.texts()) == after and self.st.audit.exact_duplicates == 0
+        assert self.st.log.actions[0].params.get("drop_duplicates")
+        self.app.data.dedup_var.set(False)
+        self.app.data.apply_columns()
+        assert self.st.audit.n_rows == before
+        assert self.st.audit.dialect_rows > 0
+        return f"{before} texts, {after} after dropping repeats; {self.st.audit.dialect_rows} with dialect words"
+
     def odd_files(self):
         notes = []
         df = pd.read_csv(DATA / "sample_reviews.csv")
@@ -577,6 +591,7 @@ class Checker:
             ("buttons pressed in the wrong order", self.wrong_order),
             ("seed box", self.seed),
             ("load every example dataset", self.load_files),
+            ("drop repeated texts, dialect count in the audit", self.repeated_texts),
             ("Excel, TSV, cp1256 and broken files", self.odd_files),
             ("every cleaning step, stemmer and option", self.cleaning),
             ("experiment presets", self.presets),

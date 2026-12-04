@@ -36,13 +36,15 @@ class ActionLog:
     actions: List[Action] = field(default_factory=list)
 
     def start(self, data_path: str, text_column: str, label_column: str,
-              config: Dict[str, Any] | None = None) -> None:
+              config: Dict[str, Any] | None = None, drop_duplicates: bool = False) -> None:
         """Begin a new analysis. Loading data clears the earlier actions.
 
         Pass the cleaning setup that is already chosen, if any, so the replay uses it too.
         """
-        self.actions = [Action("load", {"path": str(data_path), "text_column": text_column,
-                                        "label_column": label_column})]
+        params: Dict[str, Any] = {"path": str(data_path), "text_column": text_column, "label_column": label_column}
+        if drop_duplicates:
+            params["drop_duplicates"] = True
+        self.actions = [Action("load", params)]
         if config and (config.get("steps") or config.get("stopwords") or config.get("negation")
                        or config.get("stemmer", "none") != "none"):
             self.actions.append(Action("cleaning", {"config": config}))
@@ -124,6 +126,8 @@ def _load(p: Dict[str, Any]) -> Tuple[str, str]:
     return ("Load the data and audit it", "\n".join([
         f"df = load_table({p['path']!r})",
         f"df = df.dropna(subset=[{t!r}, {lab!r}])",
+    ] + ([f"df = df.drop_duplicates(subset=[{t!r}])  # repeated texts dropped in the app"]
+         if p.get("drop_duplicates") else []) + [
         f"texts = df[{t!r}].astype(str).tolist()",
         f"labels = df[{lab!r}].astype(str).tolist()",
         "audit = audit_dataset(texts, labels)",

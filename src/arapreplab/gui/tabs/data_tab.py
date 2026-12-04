@@ -52,6 +52,11 @@ class DataTab:
         self.label_menu.pack(side="left")
         tip(ctk.CTkButton(cols, text="Use columns & audit", command=self.apply_columns),
             "Press this after changing a column. The guesses are made when the file opens.").pack(side="left", padx=12)
+        self.dedup_var = ctk.BooleanVar(value=False)
+        tip(ctk.CTkCheckBox(cols, text="Drop repeated texts", variable=self.dedup_var, command=self.apply_columns),
+            "Keeps only the first copy of each text. Copies of the same text in both the training and the test "
+            "part make scores look better than they are. The audit below says how many there are.").pack(
+            side="left", padx=4)
 
         left = ctk.CTkFrame(parent)
         left.grid(row=3, column=0, sticky="nsew", padx=(12, 6), pady=(0, 12))
@@ -130,14 +135,17 @@ class DataTab:
                                                    "Check that you picked the right columns.")
             return
         self.state.text_column, self.state.label_column = t, lab
+        self.state.drop_duplicates = bool(self.dedup_var.get())
         self.state.forget_results()
         self.state.audit = audit_dataset(self.state.texts(), self.state.labels())
-        self.state.log.start(self.state.data_path, t, lab, self.state.config.to_dict())
+        self.state.log.start(self.state.data_path, t, lab, self.state.config.to_dict(), self.state.drop_duplicates)
         self.refresh()
         self.state.emit("data")
         a = self.state.audit
         note = f"{len(a.warnings)} warning(s) in the audit" if a.warnings else "no warnings in the audit"
-        self.app.set_status(f"Loaded {a.n_rows} texts, {len(a.class_counts)} classes, {note}.")
+        dropped = len(usable) - a.n_rows
+        extra = f" ({dropped} repeated texts dropped)" if dropped else ""
+        self.app.set_status(f"Loaded {a.n_rows} texts{extra}, {len(a.class_counts)} classes, {note}.")
 
     def refresh(self) -> None:
         """Redraw this tab from the shared state."""
@@ -156,6 +164,8 @@ class DataTab:
             f"with conflicting labels: {a.conflicting_duplicates}",
             f"Arabic-script share: {a.arabic_script_share:.0%}    Arabizi rows: {a.arabizi_rows}    "
             f"Latin-only rows: {a.latin_only_rows}",
+            f"Texts with common dialect words: {a.dialect_rows} ({a.dialect_rows / max(a.n_rows, 1):.0%})"
+            + (f", most often {'، '.join(str(w) for w, _ in a.dialect_words[:5])}" if a.dialect_words else ""),
             "",
             "Warnings:" if a.warnings else "No warnings.",
         ] + [f"• {w}" for w in a.warnings]

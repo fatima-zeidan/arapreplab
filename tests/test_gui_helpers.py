@@ -9,8 +9,10 @@ from arapreplab.gui import rtl
 def test_rtl_helpers():
     assert rtl.has_arabic("مرحبا") and not rtl.has_arabic("hello")
     assert rtl.shape("hello") == "hello"
-    shaped = rtl.plot_text("مرحبا")
+    shaped = rtl.shape("مرحبا")
     assert shaped and shaped != "مرحبا"  # presentation forms, visual order
+    # Matplotlib 3.11+ lays out Arabic itself, so plot labels must reach it unchanged there
+    assert rtl.plot_text("مرحبا") == ("مرحبا" if rtl.MPL_SHAPES_TEXT else shaped)
     assert rtl.widget_text("abc") == "abc"
 
 

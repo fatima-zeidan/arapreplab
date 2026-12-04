@@ -22,13 +22,15 @@ class Session:
     config: PreprocessConfig = field(default_factory=PreprocessConfig)
     settings: Optional[ExperimentSettings] = None
     seed: int = DEFAULT_SEED
+    drop_duplicates: bool = False
 
     def to_dict(self) -> dict:
         """Plain dict ready for JSON."""
         return {
             "tool": "AraPrepLab",
             "version": __version__,
-            "data": {"path": self.data_path, "text_column": self.text_column, "label_column": self.label_column},
+            "data": {"path": self.data_path, "text_column": self.text_column, "label_column": self.label_column,
+                     "drop_duplicates": self.drop_duplicates},
             "cleaning": self.config.to_dict(),
             "experiment": self.settings.to_dict() if self.settings else None,
             "seed": self.seed,
@@ -51,6 +53,7 @@ class Session:
             data_path=data.get("path", ""),
             text_column=data.get("text_column", ""),
             label_column=data.get("label_column", ""),
+            drop_duplicates=bool(data.get("drop_duplicates", False)),
             config=PreprocessConfig.from_dict(d.get("cleaning", {})),
             settings=settings,
             seed=int(d.get("seed", DEFAULT_SEED)),

@@ -21,6 +21,7 @@ class AppState:
     data_path: str = ""
     text_column: str = ""
     label_column: str = ""
+    drop_duplicates: bool = False
     audit: Optional[AuditReport] = None
     config: PreprocessConfig = field(default_factory=PreprocessConfig)
     settings: Optional[ExperimentSettings] = None
@@ -52,9 +53,12 @@ class AppState:
         return self.clean_frame()[self.label_column].astype(str).tolist()
 
     def clean_frame(self) -> pd.DataFrame:
-        """The data without rows missing the text or the label."""
+        """The data without rows missing the text or the label, and without repeated texts if asked."""
         cols = [c for c in (self.text_column, self.label_column) if c]
-        return self.df.dropna(subset=cols)
+        df = self.df.dropna(subset=cols)
+        if self.drop_duplicates and self.text_column:
+            df = df.drop_duplicates(subset=[self.text_column])
+        return df
 
     def forget_results(self) -> None:
         """Drop everything computed from the old data, so nothing stale can be used by mistake."""

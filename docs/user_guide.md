@@ -41,7 +41,11 @@ the same recommendation.
   - If 85% of your rows are "positive", a model that always says "positive" is already 85% accurate. That is why
     the tool reports macro-F1 by default.
   - Repeated texts and texts with two different labels are counted too, because they can make scores look better
-    or worse than they really are.
+    or worse than they really are. Tick *Drop repeated texts* to keep only the first copy of each text; the
+    choice is saved in the session and in the exported script.
+  - The audit also counts the texts that contain common dialect words (شو، اللي، ده، عشان …) and lists the most
+    frequent ones. It is a rough sign of how much dialect is in the data, not a dialect classifier: on the
+    ArSarcasm tweets it finds such words in 27% of the dialect tweets and in 2% of the MSA ones.
 
 ## 2. Cleaning
 | Step | Example |
@@ -58,7 +62,7 @@ the same recommendation.
 | Remove digits | ٥ نجوم → نجوم |
 | Dialect: b- verb prefix, 3al- contraction | بيحكي عالبحر → يحكي البحر |
 | Dialect: drop function words | شو هيك الأكل → الأكل |
-| Remove stopwords (MSA) | في, من, على … |
+| Remove stopwords (MSA) | في, من, على …, also with و joined (وفي, وهذه) |
 | Light stemming (light10) | والمعلمون → معلم |
 | Root stemming (ISRI) | المكتبة → كتب |
 | Mark negation | مش طيب → مش NEG_طيب |
@@ -96,7 +100,9 @@ the same recommendation.
 
 ## 5. Topics
 Finds the main themes with NMF or LDA, using the current cleaning. It lists the top words and how many texts fall
-under each topic.
+under each topic. Stopwords, dialect function words and negations are always left out of topics, because they say
+nothing about what a text is about. With a stemmer, the model works on stems and roots, and each one is shown as
+the original word it most often comes from (مطعم rather than طعم).
 
 ## 6. Predict and export
 - *Train final model*, type sentences (one per line), then *Predict*.
