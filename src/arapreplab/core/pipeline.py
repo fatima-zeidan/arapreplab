@@ -72,12 +72,14 @@ class PreprocessConfig:
         return ", ".join(bits)
 
     def to_dict(self) -> Dict[str, object]:
+        """The configuration as a plain dict, for reports and sessions."""
         d = asdict(self)
         d["steps"] = list(self.steps)
         return d
 
     @classmethod
     def from_dict(cls, d: Dict[str, object]) -> "PreprocessConfig":
+        """Rebuild a configuration saved with to_dict."""
         return cls(steps=tuple(d.get("steps", ())), stopwords=bool(d.get("stopwords", False)),
                    stemmer=str(d.get("stemmer", "none")), negation=bool(d.get("negation", False)))
 

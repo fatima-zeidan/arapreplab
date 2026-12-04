@@ -152,6 +152,7 @@ class TransformerComparison:
         return "BERT is better" if self.test["mean_diff"] > 0 else "TF-IDF is better"
 
     def to_dict(self) -> Dict[str, object]:
+        """The comparison as a plain dict, for the JSON report."""
         return {"model": self.model, "tfidf_setup": self.tfidf_label, "metric": self.metric,
                 "tfidf_mean": self.mean("tfidf"), "bert_mean": self.mean("bert"), "test": self.test,
                 "verdict": self.verdict, "tfidf_folds": self.tfidf_folds, "bert_folds": self.bert_folds,
@@ -189,6 +190,7 @@ def compare_with_transformer(texts: Sequence[str], labels: Sequence[object], mod
     total = n_batches + len(splits)
 
     def embed_progress(done: int, _total: int, message: str) -> None:
+        """Report embedding progress against the whole run."""
         if progress:
             progress(done, total, message)
 

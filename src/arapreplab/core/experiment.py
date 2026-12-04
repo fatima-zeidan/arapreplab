@@ -78,6 +78,7 @@ class ExperimentSettings:
         self.stemmers = tuple(dict.fromkeys(self.stemmers))
 
     def to_dict(self) -> Dict[str, object]:
+        """The settings as a plain dict, for reports and sessions."""
         d = asdict(self)
         d["factors"] = list(self.factors)
         d["stemmers"] = list(self.stemmers)
@@ -98,6 +99,7 @@ class ConfigScore:
         return float(np.std(self.fold_scores[metric], ddof=1))
 
     def to_dict(self) -> Dict[str, object]:
+        """One setup's fold scores as a plain dict."""
         return {
             "config": self.config.to_dict(),
             "label": self.config.label(),
@@ -120,6 +122,7 @@ class Effect:
     verdict: str = ""
 
     def to_dict(self) -> Dict[str, object]:
+        """One effect as a plain dict."""
         return asdict(self)
 
 
@@ -144,6 +147,7 @@ class ExperimentResult:
         return sorted(self.scores, key=lambda s: s.mean(m), reverse=True)
 
     def to_dict(self) -> Dict[str, object]:
+        """The whole experiment as a plain dict, for the JSON report."""
         m = self.settings.metric
         return {
             "settings": self.settings.to_dict(),
@@ -192,7 +196,7 @@ def generate_configs(settings: ExperimentSettings) -> List[PreprocessConfig]:
     return configs
 
 
-def _scores(y_true, y_pred) -> Dict[str, float]:
+def _scores(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
     return {
         "f1_macro": float(f1_score(y_true, y_pred, average="macro", zero_division=0)),
         "accuracy": float(accuracy_score(y_true, y_pred)),
@@ -330,7 +334,7 @@ def estimate_effects(results: List[ConfigScore], settings: ExperimentSettings,
     by_factors = [(r.config.factors(), np.asarray(r.fold_scores[metric])) for r in results]
     raw_effects: List[Tuple[str, str, np.ndarray]] = []
 
-    def collect(name: str, on_level, off_level) -> Optional[np.ndarray]:
+    def collect(name: str, on_level: object, off_level: object) -> Optional[np.ndarray]:
         """Per-fold score differences for every pair that differs only in this factor."""
         off = {_without(f, name): s for f, s in by_factors if f[name] == off_level}
         diffs = [s - off[_without(f, name)] for f, s in by_factors

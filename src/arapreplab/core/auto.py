@@ -56,6 +56,7 @@ class AutoReport:
     warnings: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, object]:
+        """The whole Auto analysis as a plain dict, for the JSON report."""
         return {"summary": self.summary, "recommended": self.config.to_dict(), "recommended_label": self.config.label(),
                 "reason": self.reason, "check": self.check.to_dict(), "audit": self.audit.to_dict(),
                 "topics": [{"words": t.words, "n_docs": t.n_docs} for t in self.topics.topics] if self.topics else [],
@@ -140,6 +141,7 @@ def auto_analysis(texts: Sequence[str], labels: Sequence[object], settings: Opti
     texts = ["" if t is None else str(t) for t in texts]
 
     def report(pct: float, msg: str) -> None:
+        """Pass overall progress, 0 to 100, to the caller."""
         if progress:
             progress(int(pct), 100, msg)
 
@@ -148,6 +150,7 @@ def auto_analysis(texts: Sequence[str], labels: Sequence[object], settings: Opti
     check_classes(label_array(labels), settings.n_splits)
 
     def exp_progress(done: int, total: int, msg: str) -> None:
+        """Map the experiment's progress onto 2 to 90% of the whole run."""
         report(2 + 88 * done / max(total, 1), f"Experiment: {done}/{total} model fits")
 
     result = run_experiment(texts, labels, settings, exp_progress, should_stop)

@@ -29,6 +29,7 @@ class TopicResult:
     config: Dict[str, object]
 
     def to_dict(self) -> Dict[str, object]:
+        """The topics as a plain dict, without the per-text weights."""
         d = asdict(self)
         d.pop("doc_topics")
         return d

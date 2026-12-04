@@ -10,9 +10,12 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Callable, Dict, List
+from typing import TYPE_CHECKING, Callable, Dict, List
 
 from .negation import is_negation
+
+if TYPE_CHECKING:
+    from nltk.stem.isri import ISRIStemmer
 
 # light10 rules (Larkey, Ballesteros & Connell, 2007)
 _PREFIXES = ["وال", "بال", "كال", "فال", "لل", "ال"]
@@ -40,7 +43,7 @@ def light_stem_word(word: str) -> str:
 
 
 @lru_cache(maxsize=1)
-def _isri():
+def _isri() -> "ISRIStemmer":
     from nltk.stem.isri import ISRIStemmer  # imported lazily (slow import)
 
     return ISRIStemmer()

@@ -18,7 +18,7 @@ EMPTY_TEXTS = ("This cleaning setup removes every word from the texts, so there 
                "Untick some steps (for example Remove digits or the stopwords) and try again.")
 
 
-def _fit(pipe: Pipeline, X, y) -> Pipeline:
+def _fit(pipe: Pipeline, X: Sequence[str], y: np.ndarray) -> Pipeline:
     """Fit, turning scikit-learn's 'empty vocabulary' error into a message people can act on."""
     try:
         return pipe.fit(X, y)
@@ -82,6 +82,7 @@ class ModelCheck:
         return "\n".join(lines)
 
     def to_dict(self) -> dict:
+        """The check as a plain dict, without the list of mistakes."""
         return {"classes": self.classes, "matrix": self.matrix, "scores": self.scores, "n_splits": self.n_splits,
                 "n_mistakes": len(self.mistakes)}
 

@@ -46,6 +46,7 @@ class AuditReport:
     warnings: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, object]:
+        """The audit as a plain dict, for the JSON report."""
         return asdict(self)
 
 
