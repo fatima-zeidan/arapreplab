@@ -27,8 +27,9 @@ ARABIC_STOPWORDS: FrozenSet[str] = frozenset(
 def remove_stopwords(text: str, stopwords: Iterable[str] = ARABIC_STOPWORDS) -> str:
     """Drop stopword tokens from whitespace-tokenized ``text``.
 
-    Only whole words are matched, so a stopword with "and" joined to it ("وهذه", "وفي") stays. The light
-    and ISRI stemmers strip that و later.
+    A stopword with "and" joined to it is dropped too ("وهذه", "وفي"), since Arabic writes و as part of the
+    next word. Negations are not in the list, so "ولا" and "وما" stay.
     """
     stop = stopwords if isinstance(stopwords, (set, frozenset)) else frozenset(stopwords)
-    return " ".join(t for t in text.split() if t not in stop)
+    return " ".join(t for t in text.split()
+                    if t not in stop and not (len(t) > 2 and t[0] == "و" and t[1:] in stop))

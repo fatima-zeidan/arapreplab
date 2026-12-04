@@ -24,6 +24,11 @@ from arapreplab.io import Session, load_session, save_session
     ("بالليل", "بالليل"),
     ("عالمي", "عالمي"),
     ("عالية", "عالية"),
+    ("بارد", "بارد"),
+    ("باقي", "باقي"),
+    ("بناء", "بناء"),
+    ("بتاع", "بتاع"),
+    ("بأكل", "أكل"),
 ])
 def test_clitics(word, expected):
     assert normalize_dialect_clitic_word(word) == expected
@@ -41,6 +46,11 @@ def test_function_words_keep_negations():
     assert "مش" in remove_dialect_function_words("مش ما مو مب")
     with pytest.raises(KeyError):
         remove_dialect_function_words("نص", ["klingon"])
+
+
+def test_clitic_exceptions_match_after_normalization():
+    # بيئية becomes بييية after the hamza step; it is still a noun and must not lose its first letter
+    assert apply_steps("بيئية", ["normalize_hamza", "normalize_dialect_clitics"]) == "بييية"
 
 
 def test_function_words_match_after_normalization():

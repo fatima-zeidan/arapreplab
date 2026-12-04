@@ -21,7 +21,7 @@ _MENTION = re.compile(r"@\w+")
 _EMAIL = re.compile(r"\S+@\S+\.\S+")
 _HTML = re.compile(r"<[^>]+>")
 _HASHTAG = re.compile(r"#(\w+)")
-_REPEATS = re.compile(r"(.)\1{2,}")
+_REPEATS = re.compile(r"([^\W\d_])\1{2,}")  # letters only, so 2000 stays 2000
 # Latin + Arabic punctuation and common symbols (keeps letters and digits).
 _PUNCT = re.compile(r"[!-/:-@\[-`{-~\u060C\u061B\u061F\u066A-\u066D\u06D4\u00AB\u00BB\u2026\u2018-\u201F]")
 _DIGITS = re.compile(r"[0-9\u0660-\u0669\u06F0-\u06F9]")
@@ -77,7 +77,7 @@ def normalize_hamza(text: str) -> str:
 
 
 def reduce_repeats(text: str) -> str:
-    """Shorten letters repeated 3+ times (elongation): جمييييل -> جميل."""
+    """Shorten letters repeated 3+ times (elongation): جمييييل -> جميل. Digits are left alone."""
     return _REPEATS.sub(r"\1", text)
 
 

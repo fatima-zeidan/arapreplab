@@ -41,6 +41,7 @@ def _parser() -> argparse.ArgumentParser:
                    help="quick: 5 folds x 2 repeats; standard: 5 x 5 (default); thorough: 10 x 5")
     a.add_argument("--seed", type=int, default=42, help="random seed (default 42)")
     a.add_argument("--topics", type=int, default=5, help="number of topics, 0 to skip (default 5)")
+    a.add_argument("--dedup", action="store_true", help="drop repeated texts before the analysis")
     a.add_argument("--out", help="folder for the results (default: a folder next to the file)")
     a.add_argument("--quiet", action="store_true", help="no progress messages")
     s = sub.add_parser("serve", help="answer analysis requests from other programs on this computer")
@@ -109,11 +110,13 @@ def _plot_effects(effects: Sequence[Effect], metric: str, path: Path) -> None:
 
 def analyse_file(path: Union[str, Path], text: Optional[str] = None, label: Optional[str] = None,
                  preset: str = "standard", seed: int = 42, topics: int = 5, out: Optional[Union[str, Path]] = None,
-                 progress: Optional[Callable[[int, int, str], None]] = None) -> Dict[str, object]:
+                 progress: Optional[Callable[[int, int, str], None]] = None,
+                 dedup: bool = False) -> Dict[str, object]:
     """Load a file, run Auto analysis, save the results in ``out`` and return a short summary as a dict.
 
     The folder gets summary.txt, report.json (everything), effects.csv, effects.png (the effects chart) and
-    model.joblib (the final model, for :meth:`arapreplab.core.final_model.FinalModel.load`).
+    model.joblib (the final model, for :meth:`arapreplab.core.final_model.FinalModel.load`). With ``dedup``,
+    repeated texts are dropped first (the first copy is kept).
     Raises ValueError with a message meant for people when the file or the columns are not usable.
     """
     from .core.auto import auto_analysis
@@ -132,6 +135,8 @@ def analyse_file(path: Union[str, Path], text: Optional[str] = None, label: Opti
         raise ValueError("The file has no rows.")
     text, label = pick_columns(df, text, label)
     df = df.dropna(subset=[text, label])
+    if dedup:
+        df = df.drop_duplicates(subset=[text])
     if df.empty:
         raise ValueError(f"No row has both a text in '{text}' and a label in '{label}'.")
     out = Path(out) if out else path.with_name(f"{path.stem}_arapreplab")
@@ -188,7 +193,7 @@ def _auto(args: argparse.Namespace) -> int:
 
     try:
         result = analyse_file(args.file, args.text, args.label, args.preset, args.seed, args.topics, args.out,
-                              progress)
+                              progress, dedup=args.dedup)
     except Exception as exc:  # any failure becomes one readable line, for people and for other programs
         message = str(exc).split("\n")[0] or type(exc).__name__
         print(f"Error: {message}", file=sys.stderr)

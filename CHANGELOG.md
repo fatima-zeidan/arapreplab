@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.1.2] - 2026-12-05
+
+### Fixed
+- The dialect b- prefix step no longer cuts the first letter off nouns. It used to treat any word starting with
+  ب followed by ا, ي, ت, ن or أ as a b- verb, so بارد, باقي, بارك, بناء and names such as باريس lost their ب.
+  Words starting with با are now left alone, and a longer list of common nouns is kept as they are, also after
+  the alef and hamza steps.
+- Shortening repeated letters no longer touches digits (2000 used to become 20).
+- Arabic labels in charts were drawn backwards with Matplotlib 3.11 or later, which shapes Arabic on its own. The
+  app now only reshapes chart labels for older Matplotlib versions.
+- Stopwords with و joined to them (وهذه، وفي، وهو) are now removed too. Negations such as ولا and وما stay.
+
+### Added
+- Data tab: a "Drop repeated texts" box, and `--dedup` for `arapreplab auto` (and `dedup=1` for the local
+  service). The choice is saved in sessions and written into the replay script.
+- The audit counts the texts that contain common dialect words and shows the most frequent ones, as a quick
+  sign of how much dialect is in the data.
+- Topics leave out stopwords, dialect function words and negations, and show each stem as the word it most
+  often comes from, so topics read as real words when a stemmer is used.
+
+### Changed
+- The case-study numbers in `paper/` were rerun with these fixes.
+
 ## [0.1.1] - 2026-12-04
 
 ### Changed

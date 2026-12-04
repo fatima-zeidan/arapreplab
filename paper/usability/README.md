@@ -29,7 +29,7 @@ A research group collected 1,995 Arabic tweets labelled positive or negative. Us
    الخدمة كانت ممتازة والاكل طيب / هاد القرار ظالم ومرفوض
 5. Save the JSON report to the Desktop.
 
-Answer key (checked with seed 42): 1,995 and 995; root stemming (ISRI), green; no clear difference (p about
+Answer key (checked with seed 42 and version 0.1.1, the version the users had): 1,995 and 995; root stemming (ISRI), green; no clear difference (p about
 0.73); positive, then negative; a saved report. Success means at least 4 of the 5 answers are right.
 
 ## Task B (Python)

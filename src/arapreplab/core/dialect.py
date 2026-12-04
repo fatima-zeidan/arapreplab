@@ -39,14 +39,18 @@ DIALECT_FUNCTION_WORDS: Dict[str, FrozenSet[str]] = {
 #: Negations that must never be removed.
 PROTECTED = frozenset("ما مش مو مب ماشي مافي مفيش ماكانش لا لم لن ليس".split())
 
-_IMPERFECT_B = re.compile(r"^ب(?=[يتنأا][\u0621-\u064A]{2,})")
+# b- before the letter that starts a present-tense verb (ي ت ن أ). Words starting with با are left alone:
+# far more of them are nouns (بارد، باقي، بارك) than verbs such as باكل.
+_IMPERFECT_B = re.compile(r"^ب(?=[يتنأ][\u0621-\u064A]{2,})")
 _ALA_AL = re.compile(r"^عال(?=[\u0621-\u064A]{3,})")
 
 # Common nouns and particles that start like a b- verb or a عال contraction but are not.
 _B_EXCEPTIONS = frozenset(
     "بيروت بيت بيوت بيتي بيتك بيان بيانات بين بينما بيننا بينهم بينكم بنات بنت بنتي بناية بنايات بنك بنوك "
     "بنزين بتول بيئة بيئه بيع بيض بيضاء بيضا بيانو بيجامة بيتزا بنطلون بندورة بندوره بنفسج بنفسجي بيرة "
-    "بيره باب ابواب بار بال بالي بالك بالنسبة بالنسبه بالضبط بالتأكيد بالتاكيد".split()
+    "بيره باب ابواب بار بال بالي بالك بالنسبة بالنسبه بالضبط بالتأكيد بالتاكيد بناء بناءه بنائه بنائها "
+    "بنغازي بيئي بيئية بيئيه بيضه بيضة بنود بنادق بيبر بيونسيه بيكاسو بيليه بتاع بتاعة بتاعه بتاعت بتاعي "
+    "بتاعك بتاعها بتاعهم بتوع بنها بنزيما".split()
 )
 _ALA_EXCEPTION_PREFIXES = ("عالم", "عالي", "عالج")
 
@@ -56,6 +60,12 @@ def _lookup_key(word: str) -> str:
     word = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", word)
     word = re.sub(r"[\u0622\u0623\u0625\u0671]", "\u0627", word)
     return word.replace("ى", "ي").replace("ة", "ه").replace("ؤ", "و").replace("ئ", "ي")
+
+
+@lru_cache(maxsize=1)
+def _b_exception_keys() -> FrozenSet[str]:
+    """The exceptions in lookup form, so they also match after the other cleaning steps."""
+    return frozenset(_lookup_key(w) for w in _B_EXCEPTIONS)
 
 
 @lru_cache(maxsize=8)
@@ -82,7 +92,7 @@ def normalize_dialect_clitic_word(word: str) -> str:
         return "ال" + word[3:]
     if word.startswith("بال"):  # the preposition bi- + al-, handled by the light stemmer instead
         return word
-    if len(word) >= 4 and word not in _B_EXCEPTIONS and _IMPERFECT_B.match(word):
+    if len(word) >= 4 and _IMPERFECT_B.match(word) and _lookup_key(word) not in _b_exception_keys():
         return word[1:]
     return word
 

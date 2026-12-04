@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Sequence
 
+from .dialect import DIALECT_FUNCTION_WORDS, PROTECTED, _lookup_key
 from .labels import clean_labels
 from .normalize import STEP_ORDER, apply_steps
 
@@ -44,10 +45,43 @@ class AuditReport:
     short_rows: int
     mean_tokens: float
     warnings: List[str] = field(default_factory=list)
+    dialect_rows: int = 0
+    dialect_words: List[List[object]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, object]:
         """The audit as a plain dict, for the JSON report."""
         return asdict(self)
+
+
+# Dialect words that are also common in MSA or have another everyday meaning are not counted.
+_AMBIGUOUS = frozenset("حق ذا ذي عم ع ح شي حال كيف دول ترى هادي اي".split())
+
+
+def _dialect_keys() -> Dict[str, str]:
+    """Lookup form -> dialect word, for the words that mark informal dialect writing."""
+    out: Dict[str, str] = {}
+    for words in DIALECT_FUNCTION_WORDS.values():
+        for w in words:
+            if w not in PROTECTED and w not in _AMBIGUOUS:
+                out.setdefault(_lookup_key(w), w)
+    return out
+
+
+def dialect_profile(texts: Sequence[str], top: int = 8) -> tuple:
+    """How many texts contain common dialect words, and which of those words are most frequent.
+
+    This is a rough sign of how much dialect is in the data, not a dialect classifier: it only sees the
+    short word lists in :mod:`arapreplab.core.dialect`.
+    """
+    keys = _dialect_keys()
+    rows = 0
+    found: Counter = Counter()
+    for t in texts:
+        hits = [keys[k] for k in (_lookup_key(w) for w in str(t).split()) if k in keys]
+        if hits:
+            rows += 1
+            found.update(hits)
+    return rows, [[w, n] for w, n in found.most_common(top)]
 
 
 def audit_dataset(texts: Sequence[str], labels: Optional[Sequence[object]] = None,
@@ -85,6 +119,7 @@ def audit_dataset(texts: Sequence[str], labels: Optional[Sequence[object]] = Non
     arabizi = sum(1 for t in texts if has_arabizi(t))
     latin_only = sum(1 for t in texts if _LATIN.search(t) and not _ARABIC.search(t))
     short = sum(1 for k in tokens if 0 < k < short_threshold)
+    dialect_rows, dialect_words = dialect_profile(texts)
 
     warnings: List[str] = []
     if labels is not None and merged:
@@ -118,4 +153,5 @@ def audit_dataset(texts: Sequence[str], labels: Optional[Sequence[object]] = Non
         arabic_script_share=float(arabic_chars / letters) if letters else 0.0,
         arabizi_rows=arabizi, latin_only_rows=latin_only, short_rows=short,
         mean_tokens=float(sum(tokens) / n) if n else 0.0, warnings=warnings,
+        dialect_rows=dialect_rows, dialect_words=dialect_words,
     )
