@@ -1,6 +1,6 @@
 # AraPrepLab
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24765356.svg)](https://doi.org/10.5281/zenodo.24765356)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24765355.svg)](https://doi.org/10.5281/zenodo.24765355)
 
 AraPrepLab is a desktop tool for Arabic text classification that answers one practical question: which cleaning
 steps actually improve results on my data?
@@ -229,6 +229,6 @@ GitHub Actions runs the tests on Windows and Linux, with pip (Python 3.10 and 3.
 
 ## License and citation
 
-MIT License. See `CITATION.cff` for how to cite AraPrepLab. The released versions are archived on Zenodo: https://doi.org/10.5281/zenodo.24765356
+MIT License. See `CITATION.cff` for how to cite AraPrepLab. The released versions are archived on Zenodo: https://doi.org/10.5281/zenodo.24765355
 
 Fatima Zeidan and Leen El Sakka, Lebanese American University.
