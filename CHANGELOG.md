@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.1] - 2026-12-04
 
 ### Changed
 - After the user test: the Data tab says "texts" where it said "rows", and the Results tab and the message after
