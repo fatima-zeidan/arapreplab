@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- After the user test: the Data tab says "texts" where it said "rows", and the Results tab and the message after
+  an experiment point to the summary at the top, where the answers are.
+- Every function has type hints, and every public function has a docstring.
+- README: the paper reproduction takes about 30 to 60 minutes, not 1 to 2 hours.
+
+### Added
+- `arapreplab auto FILE`: the whole Auto analysis from the command line. It saves the summary, the JSON report,
+  the effects table and chart, and the final model, and prints one JSON line for other programs.
+- `arapreplab serve`: a small web service on this computer (`POST /auto`, `GET /health`) that runs the same
+  analysis on an uploaded file and logs every run to `runs_log.csv`.
+- `examples/n8n`: an n8n workflow with an upload form that emails the results, or the reason it failed.
+- Results of the time-on-task study with three users who don't code (`paper/usability/results.csv`), with
+  their SUS answers.
+
 ## [0.1.0] - 2026-12-03
 
 First release.

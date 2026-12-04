@@ -122,6 +122,20 @@ for e in result.effects:
 More examples are in `examples/`. To see the whole workflow with its tables and charts in one place, open
 `examples/walkthrough.ipynb` (`pip install -e ".[notebook]"`, then `jupyter notebook`).
 
+## Command line and automation
+
+The whole analysis also runs without the app:
+
+```bash
+arapreplab auto my_data.csv            # results go to a folder next to the file
+arapreplab auto my_data.csv --preset quick --text review --label sentiment
+```
+
+It saves the summary, a full JSON report, the effects table and chart, and the trained model. `arapreplab serve`
+starts a small web service on your computer so other programs can run the same analysis. `examples/n8n` uses it
+for an [n8n](https://n8n.io) workflow: a web form where someone uploads a file, and the results arrive by email,
+with every run logged to a spreadsheet. The data stays on your computer.
+
 ## Methods and sources
 
 `docs/methods.md` lists where every cleaning step and statistical method comes from (light10, ISRI, the
@@ -146,7 +160,7 @@ python examples/reproduce_paper.py
 ```
 
 This runs every case study in the paper with the same seed and writes the results and a summary table to
-`results/`. It takes 1 to 2 hours on a laptop. The numbers came out identical, to four decimals, on Windows 11
+`results/`. It takes about 30 to 60 minutes on a laptop. The numbers came out identical, to four decimals, on Windows 11
 and Ubuntu Linux. To rebuild the data files from the original downloads, see `examples/prepare_datasets.py`.
 
 To check the numbers independently, run:
