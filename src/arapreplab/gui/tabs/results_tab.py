@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from tkinter import messagebox
+from typing import TYPE_CHECKING, Optional
 
 import customtkinter as ctk
 
@@ -10,6 +11,10 @@ from ...core.normalize import STEPS
 from ...core.stemming import STEMMER_LABELS
 from ..rtl import set_textbox
 from ..widgets import BAD, GOOD, MUTED, NEUTRAL, PRIMARY, PlotFrame, header, tip
+
+if TYPE_CHECKING:
+    from ...core.experiment import ExperimentResult
+    from ..app import AraPrepLabApp
 
 COLORS = {"helps": "#4C9F70", "hurts": "#C8553D", "no clear effect": "#9A9A9A"}
 
@@ -24,7 +29,7 @@ def effect_name(factor: str, level: str) -> str:
 
 
 class ResultsTab:
-    def __init__(self, parent, app) -> None:
+    def __init__(self, parent: ctk.CTkFrame, app: AraPrepLabApp) -> None:
         self.app = app
         self.state = app.appstate
         parent.grid_columnconfigure(0, weight=1)
@@ -57,14 +62,14 @@ class ResultsTab:
         app.appstate.subscribe("result", self.refresh)
         app.appstate.subscribe("data", self.clear)
 
-    def _line(self, text: str, color=None, bold: bool = True, small: bool = False) -> None:
+    def _line(self, text: str, color: Optional[str] = None, bold: bool = True, small: bool = False) -> None:
         """Add one line to the In short panel."""
         font = ("Arial", 12) if small else ("Arial", 15, "bold") if bold else ("Arial", 14)
         ctk.CTkLabel(self.short, text=text, font=font, anchor="w", justify="left", wraplength=1150,
                      text_color=color or ("gray10", "gray90")).grid(sticky="ew", padx=12,
                                                                     pady=(6 if not self.short.winfo_children() else 0, 2))
 
-    def _short_summary(self, r) -> None:
+    def _short_summary(self, r: ExperimentResult) -> None:
         """Plain-language summary: what helped, what hurt, the planned test, the best setup."""
         for w in self.short.winfo_children():
             w.destroy()

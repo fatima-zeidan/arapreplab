@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import queue
 import threading
+import tkinter as tk
 import traceback
 from typing import Any, Callable, Optional
 
@@ -14,7 +15,7 @@ class BackgroundTask:
     touched from the main thread.
     """
 
-    def __init__(self, widget, fn: Callable[..., Any], on_done: Callable[[Any], None],
+    def __init__(self, widget: tk.Misc, fn: Callable[..., Any], on_done: Callable[[Any], None],
                  on_error: Callable[[str], None], on_progress: Optional[Callable[[int, int, str], None]] = None,
                  interval_ms: int = 100) -> None:
         self.widget = widget

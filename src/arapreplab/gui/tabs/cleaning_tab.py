@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from tkinter import messagebox
+from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
@@ -12,9 +13,12 @@ from ..rtl import set_textbox, widget_text
 from .. import help_text
 from ..widgets import FONT, FONT_SMALL, MUTED, PRIMARY, SECONDARY, header, hint, tip
 
+if TYPE_CHECKING:
+    from ..app import AraPrepLabApp
+
 
 class CleaningTab:
-    def __init__(self, parent, app) -> None:
+    def __init__(self, parent: ctk.CTkFrame, app: AraPrepLabApp) -> None:
         self.app = app
         self.state = app.appstate
         parent.grid_columnconfigure(1, weight=1)

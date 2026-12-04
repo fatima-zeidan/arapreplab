@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from tkinter import messagebox
+from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
@@ -11,9 +12,13 @@ from ..rtl import plot_text, set_textbox
 from ..worker import BackgroundTask
 from ..widgets import FONT, PRIMARY, PlotFrame, header, hint, tip
 
+if TYPE_CHECKING:
+    from ...core.topics import TopicResult
+    from ..app import AraPrepLabApp
+
 
 class TopicsTab:
-    def __init__(self, parent, app) -> None:
+    def __init__(self, parent: ctk.CTkFrame, app: AraPrepLabApp) -> None:
         self.app = app
         self.state = app.appstate
         parent.grid_columnconfigure(0, weight=1)
@@ -67,7 +72,7 @@ class TopicsTab:
         BackgroundTask(self.app, lambda p, s: fit_topics(texts, cfg, k, method, seed=seed),
                        on_done=self.done, on_error=self.failed).start()
 
-    def done(self, result) -> None:
+    def done(self, result: TopicResult) -> None:
         """Show the topics and the documents-per-topic chart."""
         self.btn.configure(state="normal", text="Find topics")
         if not self.state.is_current(self._gen):
@@ -78,7 +83,7 @@ class TopicsTab:
         self.app.set_status(f"Found {len(result.topics)} topics.")
         self.show(result)
 
-    def show(self, result) -> None:
+    def show(self, result: TopicResult) -> None:
         """Draw the topic list and the texts-per-topic chart."""
         lines = []
         for t in result.topics:

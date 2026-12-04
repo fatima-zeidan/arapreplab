@@ -110,14 +110,14 @@ class AraPrepLabApp(ctk.CTk):
             TABS[1]: "Tick steps, press Preview, then Use this configuration. Or go straight to the experiment.",
             TABS[2]: "Press Run experiment. You can keep using the app while it runs.",
             TABS[3]: ("Run the experiment first." if st.result is None else
-                      "Green bars help, red bars hurt. Press Use best configuration to keep the best setup."),
+                      "The answer is in the summary at the top. Then press Use best configuration to keep the best setup."),
             TABS[4]: "Pick a number of topics and press Find topics.",
             TABS[5]: ("Press Train final model first." if st.final_model is None else
                       "Try new sentences, check the mistakes, and save your session as a script."),
             TABS[6]: "Optional: see whether a BERT model beats your best setup.",
         }.get(tab, "")
 
-    def refresh_guide(self, *_args) -> None:
+    def refresh_guide(self, *_args: object) -> None:
         """Redraw the bottom bar: done steps, advice, and the Back/Next buttons."""
         marks = "   ".join(f"{'✓' if ok else '○'} {name}" for ok, name in zip(self.done_steps(), SHORT))
         self.steps_label.configure(text=marks)
@@ -142,11 +142,13 @@ class AraPrepLabApp(ctk.CTk):
         self.status_text = text
 
     def next_tab(self) -> None:
+        """Go to the next tab."""
         i = TABS.index(self.tabs.get())
         if i < len(TABS) - 1:
             self.show_tab(TABS[i + 1])
 
     def back_tab(self) -> None:
+        """Go to the previous tab."""
         i = TABS.index(self.tabs.get())
         if i > 0:
             self.show_tab(TABS[i - 1])
@@ -252,7 +254,7 @@ class AraPrepLabApp(ctk.CTk):
         ctk.set_widget_scaling(SCALES[value])
         self.after(50, self._fit_top)
 
-    def _fit_top(self, _event=None) -> None:
+    def _fit_top(self, _event: object = None) -> None:
         """Hide the subtitle when the top bar is too narrow for it, so no button gets squeezed."""
         self.top.update_idletasks()
         others = sum(w.winfo_reqwidth() for w in self.top.winfo_children() if w is not self.subtitle) + 120

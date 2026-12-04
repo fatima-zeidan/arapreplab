@@ -1,9 +1,14 @@
 """Small reusable widgets: embedded Matplotlib figure, section headers."""
 from __future__ import annotations
 
+from typing import TypeVar
+
 import customtkinter as ctk
+from matplotlib.axes import Axes
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
+
+W = TypeVar("W")
 
 FONT = ("Arial", 14)
 FONT_SMALL = ("Arial", 12)
@@ -14,7 +19,7 @@ MUTED = ("gray40", "gray65")  # help text: dark grey in light mode, light grey i
 class PlotFrame(ctk.CTkFrame):
     """A frame holding one Matplotlib figure drawn with FigureCanvasTkAgg."""
 
-    def __init__(self, master, width: float = 6.5, height: float = 3.6, **kw) -> None:
+    def __init__(self, master: ctk.CTkBaseClass, width: float = 6.5, height: float = 3.6, **kw: object) -> None:
         super().__init__(master, **kw)
         self.figure = Figure(figsize=(width, height), dpi=100)
         self.canvas = FigureCanvasTkAgg(self.figure, master=self)
@@ -22,7 +27,7 @@ class PlotFrame(ctk.CTkFrame):
         # redo the layout whenever the window changes size, so labels are never cut off
         self.canvas.get_tk_widget().bind("<Configure>", self._resized, add="+")
 
-    def _resized(self, _event=None) -> None:
+    def _resized(self, _event: object = None) -> None:
         if self.figure.axes:
             try:
                 self.figure.tight_layout()
@@ -37,7 +42,7 @@ class PlotFrame(ctk.CTkFrame):
         ax.set_axis_off()
         self.draw()
 
-    def new_axes(self):
+    def new_axes(self) -> Axes:
         """Clear the figure and return a fresh axes."""
         self.figure.clear()
         return self.figure.add_subplot(111)
@@ -48,12 +53,12 @@ class PlotFrame(ctk.CTkFrame):
         self.canvas.draw_idle()
 
 
-def header(master, text: str) -> ctk.CTkLabel:
+def header(master: ctk.CTkBaseClass, text: str) -> ctk.CTkLabel:
     """A bold section title."""
     return ctk.CTkLabel(master, text=text, font=FONT_TITLE, anchor="w")
 
 
-def hint(master, text: str) -> ctk.CTkLabel:
+def hint(master: ctk.CTkBaseClass, text: str) -> ctk.CTkLabel:
     """A grey line of help text."""
     return ctk.CTkLabel(master, text=text, font=FONT_SMALL, anchor="w", justify="left", text_color=MUTED,
                         wraplength=900)
@@ -62,7 +67,7 @@ def hint(master, text: str) -> ctk.CTkLabel:
 class Tooltip:
     """A small yellow note that appears when the mouse rests on a widget."""
 
-    def __init__(self, widget, text: str, delay_ms: int = 450) -> None:
+    def __init__(self, widget: ctk.CTkBaseClass, text: str, delay_ms: int = 450) -> None:
         self.widget, self.text, self.delay_ms = widget, text, delay_ms
         self._after = None
         self._tip = None
@@ -75,7 +80,7 @@ class Tooltip:
             for child in widget.winfo_children():
                 Tooltip(child, text, delay_ms)
 
-    def _schedule(self, _event=None) -> None:
+    def _schedule(self, _event: object = None) -> None:
         self._cancel()
         self._after = self.widget.after(self.delay_ms, self._show)
 
@@ -96,20 +101,20 @@ class Tooltip:
         tk.Label(self._tip, text=self.text, justify="left", background="#FFF8DC", foreground="#222222",
                  relief="solid", borderwidth=1, wraplength=380, font=FONT_SMALL, padx=8, pady=5).pack()
 
-    def _hide(self, _event=None) -> None:
+    def _hide(self, _event: object = None) -> None:
         self._cancel()
         if self._tip:
             self._tip.destroy()
             self._tip = None
 
 
-def tip(widget, text: str):
+def tip(widget: W, text: str) -> W:
     """Attach a tooltip and return the widget, so it can be used inline."""
     Tooltip(widget, text)
     return widget
 
 
-def card(master, title: str = "") -> ctk.CTkFrame:
+def card(master: ctk.CTkBaseClass, title: str = "") -> ctk.CTkFrame:
     """A rounded panel with an optional bold title, used to group related controls."""
     frame = ctk.CTkFrame(master, corner_radius=10)
     if title:

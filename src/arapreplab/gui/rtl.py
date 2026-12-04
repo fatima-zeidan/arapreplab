@@ -9,9 +9,13 @@ from __future__ import annotations
 
 import re
 import sys
+from typing import TYPE_CHECKING
 
 import arabic_reshaper
 from bidi.algorithm import get_display
+
+if TYPE_CHECKING:
+    import customtkinter as ctk
 
 _ARABIC = re.compile(r"[\u0600-\u06FF]")
 # Ligatures off: the common plot fonts lack forms such as the single-glyph "Allah", which would show as a box.
@@ -41,7 +45,7 @@ def plot_text(text: str) -> str:
     return shape(str(text))
 
 
-def set_textbox(box, text: str, rtl: bool = True) -> None:
+def set_textbox(box: ctk.CTkTextbox, text: str, rtl: bool = True) -> None:
     """Replace the content of a CTkTextbox, right-aligning Arabic lines."""
     box.configure(state="normal")
     box.delete("1.0", "end")

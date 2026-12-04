@@ -5,6 +5,7 @@ import json
 import time
 from pathlib import Path
 from tkinter import filedialog, messagebox
+from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
@@ -16,6 +17,10 @@ from .rtl import set_textbox
 from .worker import BackgroundTask
 from .widgets import FONT, FONT_SMALL, MUTED, PRIMARY, SECONDARY
 
+if TYPE_CHECKING:
+    from ..core.auto import AutoReport
+    from .app import AraPrepLabApp
+
 INTRO = ("Auto analysis does the whole job in order: checks the data, runs the experiment, picks a cleaning setup "
          "with a fixed rule, tests it on texts the model has not seen, trains the final model and finds topics. "
          "Then it explains the result in plain words. It uses the settings from tab 3, and it fills in every tab, "
@@ -23,7 +28,7 @@ INTRO = ("Auto analysis does the whole job in order: checks the data, runs the e
 
 
 class AutoWindow:
-    def __init__(self, app) -> None:
+    def __init__(self, app: AraPrepLabApp) -> None:
         self.app = app
         self.state = app.appstate
         self.task = None
@@ -75,6 +80,7 @@ class AutoWindow:
         win.protocol("WM_DELETE_WINDOW", self.close)
 
     def start(self) -> None:
+        """Run the analysis in the background on the loaded data."""
         busy = self.app.busy_with()
         if busy:
             messagebox.showinfo("Please wait", f"{busy.capitalize()} is still running. Let it finish or cancel it, "
@@ -96,6 +102,7 @@ class AutoWindow:
                                    on_done=self.finished, on_error=self.failed, on_progress=self.on_progress).start()
 
     def on_progress(self, done: int, total: int, message: str) -> None:
+        """Move the progress bar and show the time so far."""
         self.progress.set(done / max(total, 1))
         el = time.perf_counter() - self.t0
         eta = el / max(done, 1) * (total - done) if done > 2 else 0
@@ -103,11 +110,13 @@ class AutoWindow:
         self.status.configure(text=f"{message}  •  {el:.0f}s so far{left}")
 
     def cancel(self) -> None:
+        """Ask the running analysis to stop."""
         if self.task:
             self.task.cancel()
             self.status.configure(text="Cancelling…")
 
-    def finished(self, report) -> None:
+    def finished(self, report: AutoReport) -> None:
+        """Show the summary and fill every tab with the results."""
         self.start_btn.configure(state="normal", text="▶ Start again")
         self.cancel_btn.configure(state="disabled")
         self.progress.set(1)
@@ -127,7 +136,7 @@ class AutoWindow:
         self._fill_tabs(report)
         self.app.set_status("Auto analysis finished. Every tab now shows its results.")
 
-    def _fill_tabs(self, report) -> None:
+    def _fill_tabs(self, report: AutoReport) -> None:
         """Put the results into the shared state so every tab shows them."""
         st = self.state
         st.settings = self._settings
@@ -146,6 +155,7 @@ class AutoWindow:
         st.emit("result")
 
     def failed(self, message: str) -> None:
+        """Show what went wrong and let the user start again."""
         self.start_btn.configure(state="normal")
         self.cancel_btn.configure(state="disabled")
         if message.startswith(ExperimentCancelled.__name__):
@@ -158,12 +168,14 @@ class AutoWindow:
         self.app.set_status("Auto analysis stopped; see its window.")
 
     def save_text(self) -> None:
+        """Save the plain-language summary as a text file."""
         path = filedialog.asksaveasfilename(defaultextension=".txt", initialfile="arapreplab_auto_summary.txt")
         if path:
             Path(path).write_text(self.report.text() + "\n", encoding="utf-8-sig")
             self.app.set_status(f"Summary saved: {Path(path).name}")
 
     def save_json(self) -> None:
+        """Save the full report as JSON."""
         path = filedialog.asksaveasfilename(defaultextension=".json", initialfile="arapreplab_auto_report.json")
         if path:
             Path(path).write_text(json.dumps(self.report.to_dict(), ensure_ascii=False, indent=2,
@@ -171,10 +183,12 @@ class AutoWindow:
             self.app.set_status(f"Report saved: {Path(path).name}")
 
     def to_results(self) -> None:
+        """Bring the main window forward on the Results tab."""
         self.app.show_tab("4 Results")
         self.app.lift()
 
     def close(self) -> None:
+        """Close the window, stopping a run first if the user agrees."""
         if self.task and self.task.running:
             if not messagebox.askyesno("Auto analysis", "Auto analysis is still running. Stop it and close?",
                                        parent=self.win):

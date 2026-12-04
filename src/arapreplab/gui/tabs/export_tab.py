@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from tkinter import filedialog, messagebox
+from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
@@ -16,9 +17,13 @@ from .. import help_text
 from ..rtl import plot_text
 from ..widgets import FONT, FONT_SMALL, PRIMARY, SECONDARY, PlotFrame, header, hint, tip
 
+if TYPE_CHECKING:
+    from ...core.final_model import FinalModel, ModelCheck
+    from ..app import AraPrepLabApp
+
 
 class ExportTab:
-    def __init__(self, parent, app) -> None:
+    def __init__(self, parent: ctk.CTkFrame, app: AraPrepLabApp) -> None:
         self.app = app
         self.state = app.appstate
         # same width for both halves, so a long label on the left can't push the buttons off screen
@@ -94,7 +99,7 @@ class ExportTab:
         BackgroundTask(self.app, lambda p, s: train_final(texts, labels, cfg, model, features, seed),
                        on_done=self.trained, on_error=self.failed).start()
 
-    def trained(self, fm) -> None:
+    def trained(self, fm: FinalModel) -> None:
         """Keep the trained model and show what it was trained with."""
         self.train_btn.configure(state="normal", text="Train final model")
         if not self.state.is_current(self._train_gen):
@@ -105,7 +110,7 @@ class ExportTab:
         self.app.set_status("Final model trained. Type sentences on the left and press Predict.")
         self.show_model(fm)
 
-    def show_model(self, fm) -> None:
+    def show_model(self, fm: FinalModel) -> None:
         """Say which model is ready and how it cleans text."""
         self.model_label.configure(text=f"Model: {fm.model}, features: {fm.features}\nCleaning: {fm.config.label()}")
 
@@ -131,10 +136,11 @@ class ExportTab:
                        on_done=self.checked, on_error=self.check_failed).start()
 
     def check_failed(self, message: str) -> None:
+        """Re-enable the button and show why the check failed."""
         self.check_btn.configure(state="normal", text="Check the model (confusion matrix, mistakes)")
         messagebox.showerror("Check failed", message.split("\n")[0])
 
-    def checked(self, result) -> None:
+    def checked(self, result: ModelCheck) -> None:
         """Open a window with the confusion matrix and the texts the model got wrong."""
         self.check_btn.configure(state="normal", text="Check the model (confusion matrix, mistakes)")
         if not self.state.is_current(self._check_gen):
@@ -201,7 +207,7 @@ class ExportTab:
         self.app.set_status(f"Predicted {len(lines)} text(s).")
         set_textbox(self.out, "\n".join(f"{p}  ←  {t}" for t, p in zip(lines, preds)))
 
-    def _ask(self, ext: str, name: str):
+    def _ask(self, ext: str, name: str) -> str:
         """Ask where to save a file."""
         return filedialog.asksaveasfilename(defaultextension=ext, initialfile=name)
 

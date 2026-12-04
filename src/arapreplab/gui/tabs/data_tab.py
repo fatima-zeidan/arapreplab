@@ -4,6 +4,7 @@ from __future__ import annotations
 from importlib import resources
 from pathlib import Path
 from tkinter import filedialog, messagebox
+from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
@@ -12,9 +13,12 @@ from ...io.loaders import load_table, suggest_label_column, suggest_text_column
 from ..rtl import plot_text, set_textbox
 from ..widgets import FONT, PRIMARY, SECONDARY, PlotFrame, header, hint, tip
 
+if TYPE_CHECKING:
+    from ..app import AraPrepLabApp
+
 
 class DataTab:
-    def __init__(self, parent, app) -> None:
+    def __init__(self, parent: ctk.CTkFrame, app: AraPrepLabApp) -> None:
         self.app = app
         self.state = app.appstate
         parent.grid_columnconfigure(0, weight=1)
@@ -101,7 +105,7 @@ class DataTab:
         lab = suggest_label_column(df, t) or cols[-1]
         self.text_var.set(t)
         self.label_var.set(lab)
-        self.file_label.configure(text=f"{Path(path).name}  ({len(df)} rows)")
+        self.file_label.configure(text=f"{Path(path).name}  ({len(df)} rows, one text per row)")
         self.apply_columns()
 
     def apply_columns(self) -> None:
@@ -133,7 +137,7 @@ class DataTab:
         self.state.emit("data")
         a = self.state.audit
         note = f"{len(a.warnings)} warning(s) in the audit" if a.warnings else "no warnings in the audit"
-        self.app.set_status(f"Loaded {a.n_rows} rows, {len(a.class_counts)} classes, {note}.")
+        self.app.set_status(f"Loaded {a.n_rows} texts, {len(a.class_counts)} classes, {note}.")
 
     def refresh(self) -> None:
         """Redraw this tab from the shared state."""
@@ -145,7 +149,7 @@ class DataTab:
         if a is None:
             return
         info = [
-            f"Rows: {a.n_rows}    empty: {a.n_empty}    mean length: {a.mean_tokens:.1f} words",
+            f"Texts (rows): {a.n_rows}    empty: {a.n_empty}    mean length: {a.mean_tokens:.1f} words",
             "Classes: " + ", ".join(f"{k}={v}" for k, v in a.class_counts.items()),
             f"Majority-class accuracy: {a.majority_accuracy:.1%}   (imbalance {a.imbalance_ratio:.1f}:1)",
             f"Exact duplicates: {a.exact_duplicates}    after normalization: {a.normalized_duplicates}    "

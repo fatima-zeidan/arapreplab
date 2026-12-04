@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import time
 from tkinter import filedialog, messagebox
+from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
@@ -13,11 +14,15 @@ from ..rtl import set_textbox
 from ..worker import BackgroundTask
 from ..widgets import BAD, FONT, FONT_SMALL, GOOD, MUTED, NEUTRAL, PRIMARY, SECONDARY, PlotFrame, card, header, hint, tip
 
+if TYPE_CHECKING:
+    from ...core.transformer import TransformerComparison
+    from ..app import AraPrepLabApp
+
 LOCAL = "Local folder…"
 
 
 class TransformerTab:
-    def __init__(self, parent, app) -> None:
+    def __init__(self, parent: ctk.CTkFrame, app: AraPrepLabApp) -> None:
         self.app = app
         self.state = app.appstate
         self.task = None
@@ -160,7 +165,7 @@ class TransformerTab:
         self.run_btn.configure(state="normal" if tr.is_available() else "disabled")
         self.cancel_btn.configure(state="disabled")
 
-    def finished(self, result) -> None:
+    def finished(self, result: TransformerComparison) -> None:
         """Show the verdict, the fold scores and the details."""
         self._reset()
         self.progress.set(1)

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import time
 from tkinter import messagebox
+from typing import TYPE_CHECKING, Dict, List
 
 import customtkinter as ctk
 
@@ -17,16 +18,20 @@ from ..worker import BackgroundTask
 from .. import help_text
 from ..widgets import FONT, FONT_SMALL, PRIMARY, SECONDARY, header, hint, tip
 
+if TYPE_CHECKING:
+    from ...core.experiment import ExperimentResult
+    from ..app import AraPrepLabApp
+
 PRESETS = {"Quick check": ("5", "2"), "Standard": ("5", "5"), "Thorough": ("10", "5")}
 
 
-def _inverse(d):
+def _inverse(d: Dict[str, str]) -> Dict[str, str]:
     """Swap keys and values of a dict."""
     return {v: k for k, v in d.items()}
 
 
 class ExperimentTab:
-    def __init__(self, parent, app) -> None:
+    def __init__(self, parent: ctk.CTkFrame, app: AraPrepLabApp) -> None:
         self.app = app
         self.state = app.appstate
         self.task = None
@@ -68,7 +73,7 @@ class ExperimentTab:
 
         ctk.CTkLabel(left, text="Advanced", font=("Arial", 14, "bold")).pack(anchor="w", pady=(14, 0))
 
-        def option(label, values, default):
+        def option(label: str, values: List[str], default: str) -> ctk.StringVar:
             """Add a label and a drop-down menu with a tooltip, and return its variable."""
             tip(ctk.CTkLabel(left, text=f"{label}  (?)", font=FONT), help_text.EXPERIMENT_TIPS[label]).pack(
                 anchor="w", pady=(8, 0))
@@ -221,7 +226,7 @@ class ExperimentTab:
         self.run_btn.configure(state="normal")
         self.cancel_btn.configure(state="disabled")
 
-    def finished(self, result) -> None:
+    def finished(self, result: ExperimentResult) -> None:
         """Store the result and switch to the Results tab."""
         self._reset()
         self.progress.set(1)
@@ -240,7 +245,7 @@ class ExperimentTab:
         self.state.emit("result")
         self.app.show_tab("4 Results")
         clear = sum(e.verdict != "no clear effect" for e in result.effects)
-        self.app.set_status(f"Experiment finished in {result.runtime_s:.0f}s: {clear} clear effect(s).")
+        self.app.set_status(f"Experiment finished in {result.runtime_s:.0f}s: {clear} clear effect(s). Read the summary at the top of this tab.")
 
     def failed(self, message: str) -> None:
         """Report an error or a cancelled run."""
