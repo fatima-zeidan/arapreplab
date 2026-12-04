@@ -1,0 +1,318 @@
+{
+  "name": "AraPrepLab: email the results",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AraPrepLab analysis",
+        "formDescription": "Upload a spreadsheet of Arabic texts with a label for each text. AraPrepLab tests which cleaning steps help and emails you the results. The file stays on this computer.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Arabic data file",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".csv,.tsv,.txt,.xlsx,.xls",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Your email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Text column",
+              "placeholder": "Leave empty and AraPrepLab will guess"
+            },
+            {
+              "fieldLabel": "Label column",
+              "placeholder": "Leave empty and AraPrepLab will guess"
+            },
+            {
+              "fieldLabel": "How thorough",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Standard"
+                  },
+                  {
+                    "option": "Quick"
+                  },
+                  {
+                    "option": "Thorough"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Analyse",
+          "path": "arapreplab",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thanks. AraPrepLab is analysing your file. The results will arrive by email in a few minutes."
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4ffe053a-2746-4ac9-9fee-ecf84785211a",
+      "name": "Upload form",
+      "webhookId": "46742578-a56b-4b7a-bcc7-3adda3d1b134"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/auto",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filename",
+              "value": "={{ Object.values($binary)[0].fileName }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ ($json['Text column'] || '').trim() }}"
+            },
+            {
+              "name": "label",
+              "value": "={{ ($json['Label column'] || '').trim() }}"
+            },
+            {
+              "name": "preset",
+              "value": "={{ $json['How thorough'].toLowerCase() }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "={{ Object.keys($binary)[0] }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 3600000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "77b0954c-a50b-452f-82e4-e576e4c09229",
+      "name": "Run AraPrepLab",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b0bfe164-7807-43e4-b4fc-c953f887423d",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        -96
+      ],
+      "id": "7e8ee53e-f3e6-42e4-86e1-1d0de2299dc8",
+      "name": "Did it work?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the email from AraPrepLab's answer: the summary as the message, the files as attachments.\nconst r = $input.first().json;\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst classes = Object.entries(r.classes).map(([k, v]) => `${esc(k)} ${v}`).join(', ');\nconst lines = r.summary.map((l) => `<li dir=\"auto\">${esc(l)}</li>`).join('\\n');\n\nconst html = `<p>Hello,</p>\n<p>AraPrepLab finished analysing <b>${esc(r.file)}</b> (${r.texts} texts: ${classes}) in ${r.minutes} minutes.</p>\n<table cellpadding=\"6\" style=\"border-collapse:collapse;border:1px solid #ccc\">\n<tr><td><b>Recommended cleaning</b></td><td>${esc(r.recommended)}</td></tr>\n<tr><td><b>Macro-F1 on unseen texts</b></td><td>${r.macro_f1.toFixed(3)}</td></tr>\n<tr><td><b>Accuracy on unseen texts</b></td><td>${r.accuracy.toFixed(3)}</td></tr>\n<tr><td><b>Always guessing the largest class</b></td><td>macro-F1 ${r.majority_macro_f1.toFixed(3)}</td></tr>\n</table>\n<p><b>Summary</b></p>\n<ul>\n${lines}\n</ul>\n<p>Attached: the effects chart (green helps, red hurts, grey makes no clear difference), the effects table, the summary and the full report. The trained model and all the files are also saved on the computer that ran the analysis, in ${esc(r.out)}.</p>\n<p>Settings: ${esc(r.preset)} run, text column \"${esc(r.text_column)}\", label column \"${esc(r.label_column)}\".</p>`;\n\nconst binary = {};\nfor (const [key, a] of Object.entries(r.attachments)) {\n  binary[key] = { data: a.data, mimeType: a.mimeType, fileName: a.fileName };\n}\n\nreturn [{ json: { subject: `AraPrepLab results for ${r.file}: ${r.recommended}`, html }, binary }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        -160
+      ],
+      "id": "303587ad-a18f-4e39-ab8e-7cfbd8b14fdc",
+      "name": "Write the email"
+    },
+    {
+      "parameters": {
+        "fromEmail": "AraPrepLab <your.address@gmail.com>",
+        "toEmail": "={{ $('Upload form').item.json['Your email'] }}",
+        "subject": "={{ $json.subject }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "fileAttachments": "effects_png,effects_csv,summary_txt,report_json"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        832,
+        -160
+      ],
+      "id": "905839de-8e29-4179-a828-1b2f714ce715",
+      "name": "Email the results",
+      "webhookId": "2df54616-9527-4716-99f0-bf5a4032af24",
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP for AraPrepLab"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22d89c33-0999-463c-9ef8-f4c4ea3603e4",
+              "name": "problem",
+              "value": "={{ typeof $json.error === 'string' ? $json.error : 'AraPrepLab is not running on this computer. Open a terminal, run: arapreplab serve, and try again.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        0
+      ],
+      "id": "b0623733-a786-40c1-8d38-b45e7e6ab35e",
+      "name": "Explain the problem"
+    },
+    {
+      "parameters": {
+        "fromEmail": "AraPrepLab <your.address@gmail.com>",
+        "toEmail": "={{ $('Upload form').item.json['Your email'] }}",
+        "subject": "AraPrepLab could not analyse your file",
+        "html": "=<p>Hello,</p>\n<p>AraPrepLab could not analyse your file.</p>\n<p><b>Reason:</b> {{ $json.problem }}</p>\n<p>Check that the file has one column of Arabic text and one column of labels, with at least a few texts per label, then send it again. If you typed column names, check that they match the file exactly.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        784,
+        0
+      ],
+      "id": "a8066b87-a345-449d-a151-36c506ce78fd",
+      "name": "Email the problem",
+      "webhookId": "ed946f92-e196-4fbf-8f4c-901692530f99",
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "SMTP for AraPrepLab"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Upload form": {
+      "main": [
+        [
+          {
+            "node": "Run AraPrepLab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run AraPrepLab": {
+      "main": [
+        [
+          {
+            "node": "Did it work?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Did it work?": {
+      "main": [
+        [
+          {
+            "node": "Write the email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the email": {
+      "main": [
+        [
+          {
+            "node": "Email the results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain the problem": {
+      "main": [
+        [
+          {
+            "node": "Email the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "active": false
+}
