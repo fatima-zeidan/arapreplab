@@ -7,10 +7,16 @@ Materials for the small study reported in the paper, so it can be repeated.
   same analysis in Python, by typing and running the reference solution (`task_b_reference.py`). Both were timed.
   Typing a ready-made solution is faster than working one out, so the Python time is a lower bound and so is the
   saving we report.
-- **Users (2 to 5 people).** People who read Arabic and did not take part in building the tool, ideally some who
-  don't code. Each does task A in AraPrepLab while we time them. We only help if someone is stuck for more than
-  2 minutes, and we count each time we help. Names are not recorded (U1, U2, ...).
-- AraPrepLab version 0.1.0 with negation marking, default settings, seed 42, file `examples/data/arabic_twitter.csv`.
+- **Users (6 people).** People who read Arabic and did not take part in building the tool: four who don't code
+  (U1 to U4) and two who have written some Python (U5, U6). Each did task A in AraPrepLab while we timed them. We
+  answered questions about a word (for example "rows" or "JSON") when asked, and otherwise helped only when someone
+  was stuck for about 2 minutes, counting each time. Names are not recorded, only an age range and a field of study
+  or work.
+- Seed 42, default settings, file `examples/data/arabic_twitter.csv`. U1 to U3 used version 0.1.0. Their sessions
+  led to the wording changes in 0.1.1 ("texts" instead of "rows" in the Data tab, and a pointer to the summary on
+  the Results tab); the analysis itself is the same in both versions.
+- After the task, each user answered the ten statements of the System Usability Scale (Brooke, 1996), from 1
+  (strongly disagree) to 5 (strongly agree).
 
 ## Task A (AraPrepLab)
 A research group collected 1,995 Arabic tweets labelled positive or negative. Use AraPrepLab to answer:
@@ -66,6 +72,9 @@ Type one row per person per tool into `results.csv`:
 | lines | Python rows only, optional |
 | help | how many times we helped |
 | comment | anything worth quoting |
+| age | age range: under 20, 20-29, 30-39, ... |
+| background | field of study or work, a few words |
+| sus1 to sus10 | the ten SUS answers, 1 to 5, users only |
 
 Then run:
 
@@ -73,4 +82,4 @@ Then run:
 python paper/usability/score_study.py
 ```
 
-It prints the medians and ranges for the paper and saves `usability.png`.
+It prints the medians, ranges and the mean SUS score for the paper and saves `usability.png`.
