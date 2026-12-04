@@ -25,6 +25,7 @@ class Action:
     params: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
+        """The action as a plain dict."""
         return {"kind": self.kind, "params": self.params}
 
 
@@ -57,10 +58,12 @@ class ActionLog:
         self.actions.append(Action(kind, params))
 
     def to_list(self) -> List[Dict[str, Any]]:
+        """Every action as a plain dict, in order."""
         return [a.to_dict() for a in self.actions]
 
     @classmethod
     def from_list(cls, items: List[Dict[str, Any]]) -> "ActionLog":
+        """Rebuild a log saved with to_list."""
         return cls([Action(d["kind"], dict(d.get("params", {}))) for d in items])
 
     # rendering -----------------------------------------------------------------
@@ -88,9 +91,11 @@ class ActionLog:
     def to_notebook(self, path: PathLike) -> Path:
         """Write the replay as a Jupyter notebook (one cell per action, not yet run)."""
         def md(text: str) -> Dict[str, Any]:
+            """A markdown cell."""
             return {"cell_type": "markdown", "metadata": {}, "source": text.splitlines(keepends=True)}
 
         def code(text: str) -> Dict[str, Any]:
+            """A code cell with no output."""
             return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [],
                     "source": text.splitlines(keepends=True)}
 
