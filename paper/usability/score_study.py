@@ -131,7 +131,7 @@ def main() -> None:
     groups, labels = [], []
     for tool, role, label in [("arapreplab", "user", "AraPrepLab\n(users)"),
                               ("arapreplab", "developer", "AraPrepLab\n(developers)"),
-                              ("python", None, "Python\n(written by hand)")]:
+                              ("python", None, "Python\n(typed reference)")]:
         sel = df[(df["tool"] == tool) & ((df["role"] == role) if role else True)]["minutes"].dropna()
         if len(sel):
             groups.append(sel.to_numpy())
