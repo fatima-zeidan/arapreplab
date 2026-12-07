@@ -5,8 +5,8 @@ Usage, from the repository root:
     python paper/usability/score_study.py --file other_results.csv
 
 results.csv has one row per person per tool:
-    person     P01, P02, ... (D1 and D2 for the two developers)
-    role       developer or user
+    person     D1 and D2 (developers), U1, U2, ... (users), P1, P2, ... (programmers)
+    role       developer, user or programmer
     codes      yes or no (does this person write Python?)
     tool       arapreplab or python
     minutes    time from reading the task to the last answer, e.g. 6.5
@@ -80,8 +80,8 @@ def main() -> None:
     code = df[df["tool"] == "python"]
     users = app[app["role"] == "user"]
 
-    print(f"People: {df['person'].nunique()} ({(df.drop_duplicates('person')['role'] == 'user').sum()} users, "
-          f"{(df.drop_duplicates('person')['role'] == 'developer').sum()} developers)")
+    roles = df.drop_duplicates("person")["role"].value_counts()
+    print(f"People: {df['person'].nunique()} (" + ", ".join(f"{n} {r}s" for r, n in roles.items()) + ")")
     print()
     print("AraPrepLab")
     print(f"  users:      {describe(users['minutes'])}; "
@@ -96,8 +96,11 @@ def main() -> None:
 
     if len(code):
         print("Python")
-        print(f"  {describe(code['minutes'])}; {int((code['correct'] >= 4).sum())} of {len(code)} got at least "
-              f"4 of 5 right")
+        for role, rows in code.groupby("role", sort=False):
+            scored = rows["correct"].dropna()
+            right = (f"; {int((scored >= 4).sum())} of {len(scored)} scored got at least 4 of 5 right"
+                     if len(scored) else "; answers not scored")
+            print(f"  {role}: {describe(rows['minutes'])}{right}")
         if "lines" in code.columns and code["lines"].notna().any():
             print(f"  lines of code: median {code['lines'].median():.0f}")
         paired = app.merge(code, on="person", suffixes=("_app", "_py"))

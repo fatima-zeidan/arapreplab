@@ -1,0 +1,32 @@
+## References
+
+- habash: Habash NY. Introduction to Arabic natural language processing. Synthesis Lectures on Human Language Technologies. Morgan & Claypool; 2010. https://doi.org/10.2200/S00277ED1V01Y201008HLT010
+- wahbeh: Wahbeh A, Al-Kabi M, Al-Radaideh Q, Al-Shawakfa E, Alsmadi I. The effect of stemming on Arabic text classification: an empirical study. Int J Inf Retr Res 2011;1(3):54–70. https://doi.org/10.4018/ijirr.2011070104
+- duwairi: Duwairi R, El-Orfali M. A study of the effects of preprocessing strategies on sentiment analysis for Arabic text. J Inf Sci 2014;40(4):501–13.
+- oussous: Oussous A, Benjelloun FZ, Lahcen AA, Belfkih S. ASA: a framework for Arabic sentiment analysis. J Inf Sci 2020;46(4):544–59. https://doi.org/10.1177/0165551519849516
+- nadeau: Nadeau C, Bengio Y. Inference for the generalization error. Mach Learn 2003;52(3):239–81.
+- holm: Holm S. A simple sequentially rejective multiple test procedure. Scand J Stat 1979;6(2):65–70.
+- camel: Obeid O, Zalmout N, Khalifa S, Taji D, Oudah M, Alhafni B, et al. CAMeL Tools: an open source Python toolkit for Arabic natural language processing. In: Proceedings of the 12th Language Resources and Evaluation Conference (LREC 2020); 2020. p. 7022–32.
+- sina: Hammouda T, Jarrar M, Khalilia M. SinaTools: open source toolkit for Arabic natural language processing. Procedia Comput Sci 2024;244:388–96.
+- pyarabic: Zerrouki T. PyArabic: a Python package for Arabic text. J Open Source Softw 2023;8(84):4886. https://doi.org/10.21105/joss.04886
+- farasa: Abdelali A, Darwish K, Durrani N, Mubarak H. Farasa: a fast and furious segmenter for Arabic. In: Proceedings of NAACL 2016: Demonstrations; 2016. p. 11–6. https://doi.org/10.18653/v1/N16-3003
+- nlppilot: Marji R, Hallal K, Kadry S. NLP Pilot: a unified interactive workbench for end-to-end natural language processing. SoftwareX 2026;35:102829.
+- orange: Demšar J, Curk T, Erjavec A, Gorup Č, Hočevar T, Milutinovič M, et al. Orange: data mining toolbox in Python. J Mach Learn Res 2013;14:2349–53.
+- pretext: Denny MJ, Spirling A. Text preprocessing for unsupervised learning: why it matters, when it misleads, and what to do about it. Polit Anal 2018;26(2):168–89. https://doi.org/10.1017/pan.2017.44
+- ctk: Schimansky T. CustomTkinter: a modern and customizable Python UI library based on Tkinter. https://github.com/TomSchimansky/CustomTkinter
+- light10: Larkey LS, Ballesteros L, Connell ME. Light stemming for Arabic information retrieval. In: Soudi A, van den Bosch A, Neumann G, editors. Arabic computational morphology. Springer; 2007. p. 221–43. https://doi.org/10.1007/978-1-4020-6046-5_12
+- isri: Taghva K, Elkhoury R, Coombs J. Arabic stemming without a root dictionary. In: International Conference on Information Technology: Coding and Computing (ITCC'05). IEEE; 2005. https://doi.org/10.1109/ITCC.2005.90
+- nltk: Bird S, Klein E, Loper E. Natural language processing with Python. O'Reilly Media; 2009.
+- pang: Pang B, Lee L, Vaithyanathan S. Thumbs up? Sentiment classification using machine learning techniques. In: Proceedings of EMNLP 2002; 2002. p. 79–86.
+- sklearn: Pedregosa F, Varoquaux G, Gramfort A, Michel V, Thirion B, Grisel O, et al. Scikit-learn: machine learning in Python. J Mach Learn Res 2011;12:2825–30.
+- bouckaert: Bouckaert RR, Frank E. Evaluating the replicability of significance tests for comparing learning algorithms. In: Advances in Knowledge Discovery and Data Mining (PAKDD 2004). LNCS 3056. Springer; 2004. p. 3–12. https://doi.org/10.1007/978-3-540-24775-3_3
+- camelbert: Inoue G, Alhafni B, Baimukan N, Bouamor H, Habash N. The interplay of variant, size, and task type in Arabic pre-trained language models. In: Proceedings of the Sixth Arabic Natural Language Processing Workshop; 2021. p. 92–104.
+- arabert: Antoun W, Baly F, Hajj H. AraBERT: transformer-based model for Arabic language understanding. In: Proceedings of the 4th Workshop on Open-Source Arabic Corpora and Processing Tools (OSACT4); 2020. p. 9–15.
+- marbert: Abdul-Mageed M, Elmadany A, Nagoudi EMB. ARBERT & MARBERT: deep bidirectional transformers for Arabic. In: Proceedings of ACL-IJCNLP 2021; 2021. p. 7088–105.
+- zenodo: Zeidan F, El Sakka L. AraPrepLab [software], all versions. Zenodo; 2026. https://doi.org/10.5281/zenodo.24765355
+- oclar: Omari M, Al-Hajj M, Hammami N, Sabra A. Opinion Corpus for Lebanese Arabic Reviews (OCLAR) [dataset]. UCI Machine Learning Repository; 2019. https://doi.org/10.24432/C5SP66
+- uci: Abdulla N. Twitter data set for Arabic sentiment analysis [dataset]. UCI Machine Learning Repository; 2013. https://doi.org/10.24432/C5F31B
+- arsarcasm: Abu Farha I, Magdy W. From Arabic sentiment analysis to sarcasm detection: the ArSarcasm dataset. In: Proceedings of the 4th Workshop on Open-Source Arabic Corpora and Processing Tools (OSACT4); 2020. p. 32–9.
+- smote: Chawla NV, Bowyer KW, Hall LO, Kegelmeyer WP. SMOTE: synthetic minority over-sampling technique. J Artif Intell Res 2002;16:321–57.
+- sus: Brooke J. SUS: a "quick and dirty" usability scale. In: Jordan PW, Thomas B, Weerdmeester BA, McClelland IL, editors. Usability evaluation in industry. Taylor & Francis; 1996. p. 189–94.
+- sauro: Sauro J, Lewis JR. Quantifying the user experience: practical statistics for user research. 2nd ed. Morgan Kaufmann; 2016.
